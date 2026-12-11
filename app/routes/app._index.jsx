@@ -194,6 +194,10 @@ export default function Index() {
 
   const saving = fetcher.state !== "idle";
   const [embedStatus, setEmbedStatus] = useState("checking");
+  // A saved secret is not shown as an input until the merchant asks to replace
+  // it, so the browser can't autofill a saved password into it by accident.
+  const [editingSecret, setEditingSecret] = useState(false);
+  const showSecretField = !hasSecret || editingSecret;
 
   const checkEmbed = useCallback(async () => {
     setEmbedStatus("checking");
@@ -216,6 +220,7 @@ export default function Index() {
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data?.ok) {
       shopify.toast.show(t.saved);
+      setEditingSecret(false);
     }
   }, [fetcher.state, fetcher.data, shopify, t]);
 
@@ -278,14 +283,30 @@ export default function Index() {
               )}
             </s-stack>
 
-            <s-password-field
-              label={hasSecret ? t.identity.replaceSecret : t.identity.secret}
-              name="secret"
-              autocomplete="new-password"
-              details={
-                hasSecret ? t.identity.keepSecretHelp : t.identity.secretHelp
-              }
-            />
+            {showSecretField && (
+              <s-password-field
+                label={hasSecret ? t.identity.replaceSecret : t.identity.secret}
+                name="secret"
+                autocomplete="new-password"
+                details={
+                  hasSecret ? t.identity.keepSecretHelp : t.identity.secretHelp
+                }
+              />
+            )}
+
+            {hasSecret && (
+              <s-stack direction="inline">
+                <s-button
+                  type="button"
+                  variant="tertiary"
+                  onClick={() => setEditingSecret((value) => !value)}
+                >
+                  {editingSecret
+                    ? t.identity.cancelReplace
+                    : t.identity.replaceSecret}
+                </s-button>
+              </s-stack>
+            )}
 
             <s-checkbox
               label={t.identity.sendPhone}

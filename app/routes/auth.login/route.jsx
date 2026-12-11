@@ -1,46 +1,31 @@
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
-import { useState } from "react";
-import { Form, useActionData, useLoaderData } from "react-router";
 import { login } from "../../shopify.server";
-import { loginErrorMessage } from "./error.server";
 
+// Shopify installs and opens the app from the admin, so merchants never need
+// this page. App Store rules don't allow asking merchants to type their shop
+// domain, so there is no form here: a request that already carries ?shop=
+// goes straight to Shopify's install/authorization flow, anything else gets
+// a short pointer back to the Shopify admin.
 export const loader = async ({ request }) => {
-  const errors = loginErrorMessage(await login(request));
+  const url = new URL(request.url);
 
-  return { errors };
-};
+  if (url.searchParams.get("shop")) {
+    // Redirects to Shopify for a valid shop domain.
+    await login(request);
+  }
 
-export const action = async ({ request }) => {
-  const errors = loginErrorMessage(await login(request));
-
-  return {
-    errors,
-  };
+  return null;
 };
 
 export default function Auth() {
-  const loaderData = useLoaderData();
-  const actionData = useActionData();
-  const [shop, setShop] = useState("");
-  const { errors } = actionData || loaderData;
-
   return (
     <AppProvider embedded={false}>
       <s-page>
-        <Form method="post">
-          <s-section heading="Log in">
-            <s-text-field
-              name="shop"
-              label="Shop domain"
-              details="example.myshopify.com"
-              value={shop}
-              onChange={(e) => setShop(e.currentTarget.value)}
-              autocomplete="on"
-              error={errors.shop}
-            ></s-text-field>
-            <s-button type="submit">Log in</s-button>
-          </s-section>
-        </Form>
+        <s-section heading="Hipcall Live Chat">
+          <s-paragraph>
+            Open Hipcall Live Chat from Apps in your Shopify admin.
+          </s-paragraph>
+        </s-section>
       </s-page>
     </AppProvider>
   );
