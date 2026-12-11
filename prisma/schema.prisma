@@ -1,0 +1,45 @@
+// Prisma schema: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// PostgreSQL in every environment. The connection string comes from the
+// DATABASE_URL environment variable (.env locally, server settings in production).
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Shopify sessions (offline access tokens), managed by
+// @shopify/shopify-app-session-storage-prisma.
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// Per-shop Hipcall configuration that must never reach the storefront.
+model HipcallConfig {
+  shop       String   @id
+  // Hipcall identity-verification secret, AES-256-GCM encrypted (app/crypto.server.js).
+  secretEnc  String?
+  // Random key the theme extension uses to sign the logged-in customer's email.
+  // Also stored in the app-data metafield hipcall.signing_key so Liquid can use it.
+  signingKey String
+  updatedAt  DateTime @updatedAt
+}

@@ -1,0 +1,46 @@
+# PRODUCTION app configuration (the app merchants install).
+# Do not run `shopify app dev` with this file: use shopify.app.dev.toml.
+# Deploy with: shopify app deploy --config shopify.app.toml
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "0f90113c552dca0afce9ed446fa2abc0"
+application_url = "https://shopify.hipcall.com"
+embedded = true
+name = "Hipcall Live Chat"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_app_proxy"
+
+[webhooks]
+api_version = "2027-01"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  # Mandatory privacy (GDPR) webhooks for App Store apps.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+[app_proxy]
+# https://{shop}/apps/hipcall/* -> {application_url}/proxy/*
+url = "/proxy"
+prefix = "apps"
+subpath = "hipcall"
+
+[auth]
+redirect_urls = [
+  "https://shopify.hipcall.com/auth/callback",
+  "https://shopify.hipcall.com/auth/shopify/callback",
+  "https://shopify.hipcall.com/api/auth/callback"
+]
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = false

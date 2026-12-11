@@ -1,0 +1,10 @@
+.cache
+build
+node_modules
+.git
+.shopify
+.react-router
+.env
+.env.*
+prisma/dev.sqlite
+prisma/dev.sqlite-journal

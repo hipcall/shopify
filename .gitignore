@@ -1,0 +1,35 @@
+﻿# Dependencies and build output
+node_modules
+/.cache
+/build
+/app/build
+/public/build/
+/public/_dev
+/app/public/build
+/extensions/*/dist
+.react-router/
+
+# Secrets: never commit. .env.example is the template and IS committed.
+.env
+.env.*
+!.env.example
+k8s/secret.yaml
+
+# Old local SQLite databases
+/prisma/dev.sqlite
+/prisma/dev.sqlite-journal
+database.sqlite
+
+# Shopify CLI files created during app dev
+.shopify/*
+.shopify.lock
+
+# Editor / OS / tool clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Update archives downloaded during development
+*.zip

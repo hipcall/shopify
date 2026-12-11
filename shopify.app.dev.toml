@@ -1,0 +1,42 @@
+# DEVELOPMENT app configuration (a separate app, only installed on dev stores).
+# Select it once with: shopify app config use dev
+# `shopify app dev` then points this app (not production) at your tunnel.
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "17401b932fe9e3b1a3ebb2424e3a71dc"
+application_url = "https://example.com"
+embedded = true
+name = "Hipcall Live Chat (Dev)"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_app_proxy"
+
+[webhooks]
+api_version = "2027-01"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  # Mandatory privacy (GDPR) webhooks for App Store apps.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+[app_proxy]
+# https://{shop}/apps/hipcall/* -> {application_url}/proxy/*
+url = "/proxy"
+prefix = "apps"
+subpath = "hipcall"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true

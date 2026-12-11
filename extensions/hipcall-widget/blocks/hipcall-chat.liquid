@@ -1,0 +1,63 @@
+{%- comment -%}
+  Settings come from app-data metafields written by the app's settings page
+  (namespace "hipcall"); only this extension can read them.
+
+  Identity: for a logged-in customer, "<customer id>:<email>" is signed here, on
+  Shopify's servers, with the shop's signing key. hipcall-widget.js sends that
+  signature to the app proxy (/apps/hipcall/identify), which checks it against
+  the customer Shopify says is logged in and returns the Hipcall user_hash.
+  The Hipcall secret itself is kept on the app's server only.
+{%- endcomment -%}
+{%- liquid
+  assign cfg = app.metafields.hipcall.settings.value
+  assign widget_id = cfg.widget_id | strip
+  assign tracker_id = cfg.tracker_id | strip
+  assign signing_key = app.metafields.hipcall.signing_key.value
+
+  if cfg.region == 'tr'
+    assign base_url = 'https://use.hipcall.com.tr'
+  else
+    assign base_url = 'https://use.hipcall.com'
+  endif
+
+  assign identify = false
+  if cfg.identify and customer and customer.email != blank and signing_key != blank
+    assign identify = true
+    assign identity_payload = customer.id | append: ':' | append: customer.email
+    assign identity_sig = identity_payload | hmac_sha256: signing_key
+  endif
+-%}
+
+{%- if widget_id != blank -%}
+  {%- capture script_url -%}{{ base_url }}/widget/{{ widget_id | url_encode }}{%- endcapture -%}
+  <script>
+    window.hipcallWp = {
+      widgetId: {{ widget_id | json }},
+      scriptUrl: {{ script_url | json }},
+      identifyUrl: "/apps/hipcall/identify",
+      identity: {% if identify -%}
+        {
+          email: {{ customer.email | json }},
+          name: {{ customer.name | default: customer.email | json }},
+          phone: {% if cfg.send_phone and customer.phone != blank %}{{ customer.phone | json }}{% else %}null{% endif %},
+          sig: {{ identity_sig | json }}
+        }
+      {%- else -%}
+        null
+      {%- endif %}
+    };
+  </script>
+  <script src="{{ 'hipcall-widget.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{%- if tracker_id != blank -%}
+  <script src="{{ base_url }}/track/v1/h.js" data-hipcall-id="{{ tracker_id | escape }}" async></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hipcall Live Chat",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}
