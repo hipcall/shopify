@@ -84,6 +84,10 @@ module.exports = {
         ".graphqlrc.{js,ts}",
         "shopify.server.{js,ts}",
         "**/*.server.{js,ts}",
+        // Route modules hold the server-side loaders and actions too.
+        "app/routes/**/*.{js,jsx}",
+        "vitest.config.js",
+        "test/**/*.{js,jsx}",
       ],
       env: {
         node: true,
