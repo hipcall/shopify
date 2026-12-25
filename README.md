@@ -26,3 +26,21 @@ shopify app dev
 ```
 
 Access scopes: `write_app_proxy` only.
+
+## Checks and tests
+
+```sh
+npm run lint
+npm run typecheck
+npm test                 # Vitest, no database or Shopify store needed
+npm run test:coverage    # writes coverage/lcov.info
+```
+
+The tests mock Shopify's `authenticate` and the Prisma client, so they run
+anywhere. `test/extensions/` runs the storefront script
+(`hipcall-widget.js`) in jsdom.
+
+CI (`.github/workflows/ci.yml`) runs all of the above on every PR and push,
+posts the coverage summary on the PR and fails below `COVERAGE_MINIMUM`. On a
+`v*` tag it then builds the image and deploys to the GB cluster; the deploy job
+needs the self-hosted runner.

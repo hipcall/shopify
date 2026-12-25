@@ -138,7 +138,7 @@
 					false
 				);
 			})
-			['catch'](function () {
+			.catch(function () {
 				clearTimeout(timer);
 				finish(null, true);
 			});

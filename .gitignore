@@ -33,3 +33,6 @@ Thumbs.db
 
 # Update archives downloaded during development
 *.zip
+
+# Test coverage reports
+/coverage
